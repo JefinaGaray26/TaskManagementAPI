@@ -62,4 +62,30 @@ jobs:
 
     steps:
       - name: Trigger Render Deployment
-        run: curl --fail --silent --show-error "${{ secrets.RENDER_DEPLOY_HOOK }}"
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error "$RENDER_DEPLOY_HOOK"
+
+  health-check:
+    name: Verify Live API
+    needs: deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Production API Health
+        run: |
+          for attempt in {1..30}; do
+            response=$(curl --silent --show-error --fail https://task-management-api-gzcx.onrender.com/api/v1/tasks) && {
+              echo "$response"
+              if echo "$response" | grep -q '"success":true'; then
+                echo "Production API is healthy!"
+                exit 0
+              fi
+            }
+
+            echo "API not ready yet. Attempt $attempt/30. Waiting 10 seconds..."
+            sleep 10
+          done
+
+          echo "Health check failed after 5 minutes."
+          exit 1
