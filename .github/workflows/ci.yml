@@ -1,5 +1,5 @@
 
-name: Task Management API CI
+name: Task Management API CI/CD
 
 on:
   push:
@@ -53,3 +53,13 @@ jobs:
 
       - name: Run Automated Tests
         run: npm test
+
+  deploy:
+    name: Deploy to Render
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deployment
+        run: curl --fail --silent --show-error "${{ secrets.RENDER_DEPLOY_HOOK }}"
