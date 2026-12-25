@@ -8,6 +8,7 @@ jest.mock('../src/config/db', () => ({
 const { db } = require('../src/config/db');
 const {
     createTask,
+    getAllTasks,
     getTaskById,
     updateTask,
     deleteTask
@@ -113,4 +114,65 @@ describe('Task Controller Unit Tests', () => {
             message: 'Task deleted successfully!'
         });
     });
+
+    test('should retrieve all tasks successfully', async () => {
+    const mockTasks = [
+        { id: 1, title: 'First Task' },
+        { id: 2, title: 'Second Task' }
+    ];
+
+    db.execute.mockResolvedValue([mockTasks]);
+
+    await getAllTasks(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        count: 2,
+        data: mockTasks
+    });
+});
+
+test('should reject an invalid task status', async () => {
+    req.body = {
+        title: 'Test Task',
+        status: 'Invalid Status'
+    };
+
+    await createTask(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(db.execute).not.toHaveBeenCalled();
+});
+
+test('should reject an invalid task priority', async () => {
+    req.body = {
+        title: 'Test Task',
+        priority: 'Urgent'
+    };
+
+    await createTask(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(db.execute).not.toHaveBeenCalled();
+});
+
+test('should return 500 when database creation fails', async () => {
+    req.body = {
+        title: 'Test Task'
+    };
+
+    db.execute.mockRejectedValue(new Error('Database error'));
+
+    await createTask(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith(
+        expect.objectContaining({
+            success: false,
+            message: 'Failed to create task.'
+        })
+    );
+});
+
 });
