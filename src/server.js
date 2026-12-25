@@ -1,0 +1,15 @@
+
+const app = require('./app');
+const { testConnection } = require('./config/db');
+
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+    await testConnection();
+
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+startServer();
