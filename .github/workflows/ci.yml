@@ -14,6 +14,27 @@ jobs:
     name: Install and Test API
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: task_management_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: task_management_test
+      DB_PORT: 3306
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -26,6 +47,9 @@ jobs:
 
       - name: Install Dependencies
         run: npm ci
+
+      - name: Create Test Database Table
+        run: mysql -h 127.0.0.1 -uroot -proot task_management_test < tests/setup.sql
 
       - name: Run Automated Tests
         run: npm test
