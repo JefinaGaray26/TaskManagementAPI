@@ -210,24 +210,17 @@ Swagger UI is available at:
 
 `http://localhost:3000/api-docs`
 
-## ## Running Automated Tests
+## Running Automated Tests
 
-This project uses Jest and Supertest for automated testing.
+Run the automated test suite:
 
-Run all tests using:
-
-```bash
 npm test
-```
 
-### Test Coverage
+The project includes 14 automated tests:
+- 5 API integration tests
+- 9 task controller unit tests
 
-The project includes 10 automated tests:
-
-- 5 API integration tests using Supertest.
-- 5 Task Controller unit tests using Jest mocks.
-
-All 10 tests passed successfully during testing.
+All 14 tests are passing.
 
 ### Test Files
 
